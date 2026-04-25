@@ -1,0 +1,293 @@
+/* ── Font Editor Styles ────────────────────────────────────────── */
+
+/* Settings bar */
+.font-settings-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+}
+
+/* Main 3-column layout */
+.font-editor-layout {
+    display: grid;
+    grid-template-columns: 200px 1fr 130px;
+    gap: 1.25rem;
+    align-items: start;
+}
+
+@media (max-width: 900px) {
+    .font-editor-layout {
+        grid-template-columns: 180px 1fr;
+        grid-template-rows: auto auto;
+    }
+
+    .font-tools-panel {
+        grid-column: 1 / -1;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        align-items: flex-start;
+    }
+}
+
+@media (max-width: 600px) {
+    .font-editor-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ── Left: char picker panel ─────────────────────────────────── */
+.font-char-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.font-char-scroll {
+    background: #0a0e1a;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: auto;
+    max-height: 360px;
+    cursor: pointer;
+}
+
+.font-char-scroll::-webkit-scrollbar {
+    width: 5px;
+}
+
+.font-char-scroll::-webkit-scrollbar-track {
+    background: #0a0e1a;
+}
+
+.font-char-scroll::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 3px;
+}
+
+#canvas-char-picker {
+    display: block;
+    image-rendering: pixelated;
+}
+
+.font-char-info {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--accent);
+    padding: 4px 0;
+    letter-spacing: 0.04em;
+}
+
+.font-char-nav {
+    display: flex;
+    gap: 6px;
+}
+
+/* ── Center: pixel editor panel ──────────────────────────────── */
+.font-pixel-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.font-tool-hint {
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: 0;
+    margin-left: 6px;
+}
+
+.font-canvas-wrap {
+    background: #0a0e1a;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    overflow: auto;
+}
+
+#canvas-font-edit {
+    display: block;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    cursor: crosshair;
+    flex-shrink: 0;
+}
+
+/* ── Right: tools panel ──────────────────────────────────────── */
+.font-tools-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.font-tool-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.font-tool-label {
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    font-weight: 600;
+    margin-top: 6px;
+}
+
+/* 3×3 shift grid */
+.font-shift-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 36px);
+    grid-template-rows: repeat(3, 36px);
+    gap: 3px;
+    width: fit-content;
+}
+
+.font-shift-grid span {
+    display: block;
+}
+
+/* ── Preview section ─────────────────────────────────────────── */
+.font-preview-section {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+}
+
+.font-preview-row {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 1rem;
+    align-items: start;
+    margin-top: 0.75rem;
+}
+
+@media (max-width: 700px) {
+    .font-preview-row {
+        grid-template-columns: 1fr;
+    }
+}
+
+#font-preview-text {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    outline: none;
+    padding: 10px 12px;
+    resize: vertical;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    width: 100%;
+    min-height: 72px;
+}
+
+#font-preview-text:focus {
+    border-color: var(--border-active);
+    box-shadow: 0 0 0 3px rgba(99, 179, 237, 0.1);
+}
+
+.font-preview-canvas-wrap {
+    background: #000;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: auto;
+    min-height: 72px;
+    display: flex;
+    align-items: center;
+    padding: 12px;
+}
+
+#canvas-font-preview {
+    display: block;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    flex-shrink: 0;
+}
+
+/* ── Export section ──────────────────────────────────────────── */
+.font-export-section {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+}
+
+.font-export-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: flex-end;
+    margin-top: 0.75rem;
+}
+
+#font-export-format {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.82rem;
+    padding: 8px 12px;
+    outline: none;
+    cursor: pointer;
+}
+
+#font-export-format:focus {
+    border-color: var(--border-active);
+}
+
+#font-export-format option {
+    background: #1a1f35;
+}
+
+#font-code-block {
+    animation: fadeInUp 0.25s ease forwards;
+}
+
+/* ── Per-glyph size override row ────────────────────────────── */
+.glyph-size-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    background: rgba(99, 179, 237, 0.05);
+    border: 1px solid rgba(99, 179, 237, 0.18);
+    border-radius: var(--radius-sm);
+    padding: 5px 10px;
+    font-size: 0.73rem;
+}
+
+.glyph-size-row input[type="number"] {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text-primary);
+    font-size: 0.82rem;
+    padding: 3px 6px;
+    outline: none;
+    text-align: center;
+    transition: border-color 0.15s;
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+.glyph-size-row input[type="number"]:focus {
+    border-color: var(--border-active);
+}
+
+.glyph-size-label {
+    color: var(--text-secondary);
+    font-size: 0.73rem;
+    white-space: nowrap;
+}

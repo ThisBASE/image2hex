@@ -1,0 +1,310 @@
+/* ── Pixel Editor Styles ───────────────────────────────────────────────── */
+
+.editor-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    background: rgba(0, 0, 0, 0.25);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+    margin-bottom: 1rem;
+}
+
+.tool-group {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.tool-sep {
+    width: 1px;
+    height: 28px;
+    background: var(--border);
+    flex-shrink: 0;
+    margin: 0 4px;
+}
+
+.tool-btn {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    font-size: 1rem;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+    padding: 0;
+    flex-shrink: 0;
+}
+
+.tool-btn:hover:not(:disabled) {
+    background: rgba(99, 179, 237, 0.12);
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: scale(1.08);
+}
+
+.tool-btn.active {
+    background: rgba(99, 179, 237, 0.18);
+    border-color: var(--accent);
+    color: var(--accent);
+    box-shadow: 0 0 8px rgba(99, 179, 237, 0.3);
+}
+
+.tool-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+/* Color display */
+.color-display-wrap {
+    position: relative;
+    width: 36px;
+    height: 36px;
+    border-radius: 6px;
+    border: 2px solid var(--border);
+    cursor: pointer;
+    overflow: hidden;
+    flex-shrink: 0;
+    transition: border-color 0.15s;
+}
+
+.color-display-wrap:hover {
+    border-color: var(--accent);
+}
+
+.cur-color-display {
+    width: 100%;
+    height: 100%;
+    background: #ff0000;
+}
+
+#color-picker {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+    padding: 0;
+    border: none;
+}
+
+/* Palette */
+.palette-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    max-width: 220px;
+}
+
+.palette-swatch {
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+    border: 1.5px solid rgba(255, 255, 255, 0.1);
+    cursor: pointer;
+    transition: transform 0.12s, border-color 0.12s;
+    flex-shrink: 0;
+}
+
+.palette-swatch:hover {
+    transform: scale(1.3);
+    border-color: white;
+    z-index: 2;
+    position: relative;
+}
+
+/* Editor canvas area */
+.editor-canvas-area {
+    background: #0d1117;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.editor-canvas-scroll {
+    overflow: auto;
+    max-height: 520px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding: 16px;
+    min-height: 200px;
+}
+
+.editor-canvas-scroll::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+.editor-canvas-scroll::-webkit-scrollbar-track {
+    background: #0d1117;
+}
+
+.editor-canvas-scroll::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 4px;
+}
+
+#canvas-editor {
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    flex-shrink: 0;
+    max-width: none;
+    max-height: none;
+}
+
+#canvas-editor-display {
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    max-width: none;
+    max-height: none;
+}
+
+/* Info bar */
+.editor-info-bar {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 6px 16px;
+    background: rgba(0, 0, 0, 0.3);
+    border-top: 1px solid var(--border);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+}
+
+.editor-info-bar span {
+    white-space: nowrap;
+}
+
+/* Cursor modes */
+body.eyedropper-mode #canvas-editor-display {
+    cursor: cell !important;
+}
+
+body.eraser-mode #canvas-editor-display {
+    cursor: crosshair;
+}
+
+body.select-mode #canvas-editor-display {
+    cursor: default;
+}
+
+/* ── Fullscreen ─────────────────────────────────────────────── */
+.editor-fullscreen {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 2000 !important;
+    border-radius: 0 !important;
+    margin: 0 !important;
+    overflow-y: auto;
+    display: flex !important;
+    flex-direction: column;
+    background: var(--bg-primary) !important;
+    border: none !important;
+}
+
+.editor-fullscreen .editor-canvas-scroll {
+    flex: 1;
+    max-height: none;
+}
+
+.editor-fullscreen .editor-canvas-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    border-radius: 0;
+}
+
+/* ── Import Section ─────────────────────────────────────────── */
+.import-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+}
+
+@media (max-width: 720px) {
+    .import-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+.import-input-col,
+.import-preview-col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.field-label {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+    letter-spacing: 0.03em;
+}
+
+#hex-input {
+    background: #0d1117;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: #a8d8ea;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    height: 160px;
+    line-height: 1.6;
+    outline: none;
+    padding: 10px 14px;
+    resize: vertical;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    width: 100%;
+}
+
+#hex-input:focus {
+    border-color: var(--border-active);
+    box-shadow: 0 0 0 3px rgba(99, 179, 237, 0.1);
+}
+
+#hex-input::placeholder {
+    color: var(--text-muted);
+    opacity: 0.7;
+}
+
+.import-row {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+}
+
+.import-status {
+    font-size: 0.78rem;
+    min-height: 20px;
+    padding: 4px 0;
+    transition: color 0.2s;
+}
+
+.import-status--ok {
+    color: var(--accent-green);
+}
+
+.import-status--warn {
+    color: var(--accent-orange);
+}
+
+.import-status--error {
+    color: var(--accent-red);
+}
+
+.import-status--info {
+    color: var(--text-secondary);
+}

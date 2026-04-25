@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Image2Hex — ESP32 HUB75 LED Matrix Converter</title>
+  <meta name="description"
+    content="Chuyển đổi ảnh sang mảng RGB565 uint16_t cho ESP32 HUB75 LED Matrix Panel DMA Display." />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="editor.css" />
+  <link rel="stylesheet" href="font.css" />
+</head>
+
+<body>
+
+  <!-- ── Header ─────────────────────────────────────────────── -->
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <div class="logo-icon">🔲</div>
+        <div>
+          <div class="logo-text">Image2Hex</div>
+          <div class="logo-sub">ESP32 HUB75 LED Matrix</div>
+        </div>
+      </div>
+      <span class="badge">RGB565 · DMA · v3.x</span>
+    </div>
+  </header>
+
+  <!-- ── Main ───────────────────────────────────────────────── -->
+  <main>
+
+    <!-- Upload Zone -->
+    <div id="upload-zone" role="button" aria-label="Tải ảnh lên" tabindex="0">
+      <span class="upload-icon">🖼️</span>
+      <div class="upload-text">
+        Kéo & thả ảnh vào đây, hoặc <strong id="browse-link">chọn file</strong>
+      </div>
+      <p class="upload-hint">Hỗ trợ: PNG · JPG · GIF · BMP · WebP</p>
+      <input type="file" id="file-input" accept="image/*" />
+    </div>
+
+    <!-- ── Hex Import ──────────────────────────────────────────── -->
+    <div class="card" id="import-section">
+      <div class="card-title"><span class="dot"></span>Import từ Hex Code
+        <span
+          style="margin-left:8px;font-size:0.72rem;color:var(--text-muted);font-weight:400;text-transform:none;letter-spacing:0;">—
+          Dán code .h để tạo lại hình ảnh</span>
+      </div>
+      <div class="import-layout">
+        <div class="import-input-col">
+          <label class="field-label" for="hex-input">Dán code C / hex array (uint16_t[])</label>
+          <textarea id="hex-input"
+            placeholder="#define MY_IMAGE_WIDTH 64&#10;#define MY_IMAGE_HEIGHT 32&#10;const uint16_t my_image[] PROGMEM = {&#10;  0xF800, 0x07E0, 0x001F, ...&#10;};"
+            spellcheck="false" autocomplete="off"></textarea>
+          <div class="import-row">
+            <div class="field" style="flex:1;">
+              <label for="import-width">Chiều rộng (px)</label>
+              <input type="number" id="import-width" min="1" max="2048" placeholder="Tự phát hiện" />
+            </div>
+            <div class="field" style="flex:1;">
+              <label for="import-height">Chiều cao (px)</label>
+              <input type="number" id="import-height" min="1" max="2048" placeholder="Tự phát hiện" />
+            </div>
+            <div class="field" style="flex:0 0 auto;justify-content:flex-end;">
+              <label style="visibility:hidden">_</label>
+              <button id="btn-import" class="btn-generate" style="padding:9px 20px;font-size:0.85rem;">
+                🔄 Tạo ảnh từ Hex
+              </button>
+            </div>
+          </div>
+          <div id="import-status" class="import-status"></div>
+        </div>
+        <div class="import-preview-col">
+          <div class="preview-label">Ảnh được tái tạo từ hex</div>
+          <div class="canvas-wrap" id="import-canvas-wrap" style="min-height:140px;">
+            <p class="no-image-hint" id="no-img-import">Chưa có dữ liệu</p>
+            <canvas id="canvas-import" style="display:none;"></canvas>
+          </div>
+          <div class="action-row" style="margin-top:0.75rem;gap:8px;">
+            <button id="btn-send-to-editor" class="btn-tool" disabled>🎨 Gửi vào Pixel Editor</button>
+            <button id="btn-import-to-main" class="btn-tool" disabled>✅ Dùng làm ảnh chính</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings -->
+    <div class="card">
+      <div class="card-title"><span class="dot"></span>Cài đặt chuyển đổi</div>
+      <div class="settings-grid">
+
+        <div class="field">
+          <label for="input-width">Chiều rộng (px)</label>
+          <input type="number" id="input-width" value="64" min="1" max="2048" />
+        </div>
+
+        <div class="field">
+          <label for="input-height">Chiều cao (px)</label>
+          <input type="number" id="input-height" value="32" min="1" max="2048" />
+        </div>
+
+        <div class="field">
+          <label for="input-varname">Tên biến</label>
+          <input type="text" id="input-varname" value="my_image" placeholder="my_image" />
+        </div>
+
+        <div class="field">
+          <label for="input-cols">Giá trị mỗi dòng</label>
+          <input type="number" id="input-cols" value="16" min="4" max="64" />
+        </div>
+
+        <div class="field" style="justify-content: flex-end; gap: 12px;">
+          <label class="toggle-row" for="chk-progmem">
+            <input type="checkbox" id="chk-progmem" checked />
+            <span class="toggle"></span>
+            <span class="toggle-label">PROGMEM</span>
+          </label>
+          <label class="toggle-row" for="chk-dither">
+            <input type="checkbox" id="chk-dither" />
+            <span class="toggle"></span>
+            <span class="toggle-label">Dithering</span>
+          </label>
+          <label class="toggle-row" for="chk-byteswap">
+            <input type="checkbox" id="chk-byteswap" />
+            <span class="toggle"></span>
+            <span class="toggle-label">Byte Swap</span>
+          </label>
+        </div>
+
+      </div>
+
+      <!-- Panel Presets -->
+      <div class="presets">
+        <span style="font-size:0.72rem;color:var(--text-muted);align-self:center;margin-right:4px;">Preset:</span>
+        <button class="preset-btn" data-size="32x16">32×16</button>
+        <button class="preset-btn" data-size="64x32">64×32</button>
+        <button class="preset-btn" data-size="64x64">64×64</button>
+        <button class="preset-btn" data-size="128x64">128×64</button>
+        <button class="preset-btn" data-size="192x64">192×64</button>
+        <button class="preset-btn" data-size="256x64">256×64</button>
+        <button class="preset-btn" data-size="128x128">128×128</button>
+      </div>
+    </div>
+
+    <!-- Preview -->
+    <div class="card">
+      <div class="card-title"><span class="dot"></span>Xem trước</div>
+      <div class="preview-grid">
+
+        <div class="preview-box">
+          <div class="preview-label">Ảnh gốc</div>
+          <div class="canvas-wrap">
+            <p class="no-image-hint" id="no-img-orig">Chưa có ảnh</p>
+            <canvas id="canvas-original" style="display:none"></canvas>
+          </div>
+        </div>
+
+        <div class="preview-box">
+          <div class="preview-label">Mô phỏng LED Matrix (RGB565)</div>
+          <div class="canvas-wrap">
+            <p class="no-image-hint" id="no-img-matrix">Chưa có ảnh</p>
+            <canvas id="canvas-matrix" style="display:none"></canvas>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="action-row" style="margin-top:1.25rem;">
+        <button id="btn-generate" class="btn-generate" disabled>
+          ⚡ Tạo Code
+        </button>
+        <button id="btn-open-editor" class="btn-tool" disabled>
+          🎨 Mở Pixel Editor
+        </button>
+        <button id="btn-open-font-editor" class="btn-tool">
+          🔤 Font Editor
+        </button>
+      </div>
+    </div>
+
+    <!-- Pixel Editor -->
+    <div class="card" id="editor-section" style="display:none;">
+      <div class="card-title"><span class="dot"></span>Pixel Editor <span class="badge"
+          style="margin-left:8px;font-size:0.65rem;">Beta</span></div>
+
+      <!-- Tools Row -->
+      <div class="editor-toolbar">
+        <div class="tool-group">
+          <button class="tool-btn active" id="tool-pencil" title="Bút vẽ (B)">✏️</button>
+          <button class="tool-btn" id="tool-eraser" title="Tẩy (E)">🧹</button>
+          <button class="tool-btn" id="tool-fill" title="Đổ màu / Fill (F)">🪣</button>
+          <button class="tool-btn" id="tool-eyedropper" title="Hút màu (I)">💉</button>
+          <button class="tool-btn" id="tool-rect" title="Hình chữ nhật (R)">🔲</button>
+          <button class="tool-btn" id="tool-line" title="Vẽ đường thẳng (L)">📏</button>
+          <button class="tool-btn" id="tool-select" title="Chọn vùng (S)">⬚</button>
+        </div>
+
+        <div class="tool-sep"></div>
+
+        <!-- Color picker -->
+        <div class="tool-group" style="align-items:center;gap:8px;">
+          <div class="color-display-wrap" title="Màu hiện tại">
+            <div id="cur-color-display" class="cur-color-display"></div>
+            <input type="color" id="color-picker" value="#ff0000" title="Chọn màu" />
+          </div>
+          <div class="palette-row" id="palette-row"></div>
+        </div>
+
+        <div class="tool-sep"></div>
+
+        <div class="tool-group">
+          <label class="toggle-row" for="chk-grid" title="Hiện lưới (G)">
+            <input type="checkbox" id="chk-grid" checked />
+            <span class="toggle"></span>
+            <span class="toggle-label" style="font-size:0.75rem;">Grid</span>
+          </label>
+        </div>
+
+        <div class="tool-sep"></div>
+
+        <!-- Zoom -->
+        <div class="tool-group" style="align-items:center;gap:6px;">
+          <button class="tool-btn" id="btn-zoom-out" title="Thu nhỏ (-)">➖</button>
+          <span id="zoom-label"
+            style="font-size:0.75rem;color:var(--text-secondary);min-width:36px;text-align:center;">8×</span>
+          <button class="tool-btn" id="btn-zoom-in" title="Phóng to (+)">➕</button>
+        </div>
+
+        <div class="tool-sep"></div>
+
+        <!-- Undo/Redo -->
+        <div class="tool-group">
+          <button class="tool-btn" id="btn-undo" title="Hoàn tác (Ctrl+Z)" disabled>↩️</button>
+          <button class="tool-btn" id="btn-redo" title="Làm lại (Ctrl+Y)" disabled>↪️</button>
+        </div>
+
+        <div class="tool-sep"></div>
+
+        <div class="tool-group">
+          <button class="tool-btn" id="btn-clear-editor" title="Xóa trắng toàn bộ">🗑️</button>
+        </div>
+
+        <div class="tool-sep"></div>
+
+        <!-- Clipboard + Selection -->
+        <div class="tool-group">
+          <button class="tool-btn" id="btn-select-all" title="Chọn tất cả (Ctrl+A)">⬛</button>
+          <button class="tool-btn" id="btn-copy" title="Copy (Ctrl+C)" disabled>📄</button>
+          <button class="tool-btn" id="btn-cut" title="Cut (Ctrl+X)" disabled>✂️</button>
+          <button class="tool-btn" id="btn-paste" title="Paste (Ctrl+V)" disabled>📋</button>
+          <button class="tool-btn" id="btn-deselect" title="Bỏ chọn (Esc)" disabled>✖️</button>
+        </div>
+
+        <div class="tool-sep"></div>
+
+        <!-- Fullscreen -->
+        <div class="tool-group">
+          <button class="tool-btn" id="btn-fullscreen" title="Toàn màn hình (F11)">⛶</button>
+        </div>
+      </div>
+
+      <!-- Editor Canvas area -->
+      <div class="editor-canvas-area">
+        <div class="editor-canvas-scroll" id="editor-canvas-scroll">
+          <canvas id="canvas-editor" style="cursor:crosshair;display:block;"></canvas>
+        </div>
+        <div class="editor-info-bar">
+          <span id="editor-cursor-pos">x: — y: —</span>
+          <span id="editor-pixel-color">RGB: —</span>
+          <span id="editor-dim"></span>
+        </div>
+      </div>
+      <div class="action-row" style="margin-top:1.25rem;">
+        <button id="btn-apply-editor" class="btn-generate"
+          style="background:linear-gradient(135deg,#68d391 0%,#48bb78 100%);">
+          ✅ Áp dụng &amp; Tạo lại Code
+        </button>
+        <button id="btn-reset-editor" class="btn-tool" style="margin-left:auto;">🔄 Reset về ảnh gốc</button>
+        <button id="btn-open-font-editor" class="btn-tool" style="margin-left:8px;">🔤 Font Editor</button>
+      </div>
+    </div>
+
+    <!-- ── Font Editor ────────────────────────────────────────── -->
+    <div class="card" id="font-section" style="display:none;">
+      <div class="card-title">
+        <span class="dot"></span>Font Editor
+        <span class="badge" style="margin-left:8px;font-size:0.65rem;">Bitmap · GFXfont</span>
+      </div>
+
+      <!-- Settings bar -->
+      <div class="font-settings-bar">
+        <div class="field">
+          <label for="font-name">Tên font</label>
+          <input type="text" id="font-name" value="MyFont" style="width:110px;" />
+        </div>
+        <div class="field">
+          <label for="font-width">Rộng (px)</label>
+          <input type="number" id="font-width" value="8" min="1" max="32" style="width:64px;" />
+        </div>
+        <div class="field">
+          <label for="font-height">Cao (px)</label>
+          <input type="number" id="font-height" value="8" min="1" max="32" style="width:64px;" />
+        </div>
+        <div class="field">
+          <label>Kích thước nhanh</label>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="preset-btn font-preset-btn" data-size="5x7">5×7</button>
+            <button class="preset-btn font-preset-btn" data-size="6x8">6×8</button>
+            <button class="preset-btn font-preset-btn" data-size="8x8">8×8</button>
+            <button class="preset-btn font-preset-btn" data-size="8x16">8×16</button>
+            <button class="preset-btn font-preset-btn" data-size="12x16">12×16</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main editor layout -->
+      <div class="font-editor-layout">
+
+        <!-- Left: char picker -->
+        <div class="font-char-panel">
+          <div class="preview-label">Ký tự — click để chọn</div>
+          <div class="font-char-scroll">
+            <canvas id="canvas-char-picker"></canvas>
+          </div>
+          <div id="font-char-info" class="font-char-info">A (0x41)</div>
+          <div class="font-char-nav">
+            <button class="btn-tool" id="font-btn-prev-char" style="flex:1;font-size:0.75rem;">◀ Prev</button>
+            <button class="btn-tool" id="font-btn-next-char" style="flex:1;font-size:0.75rem;">Next ▶</button>
+          </div>
+        </div>
+
+        <!-- Center: pixel grid editor -->
+        <div class="font-pixel-panel">
+          <div class="preview-label">Pixel editor
+            <span class="font-tool-hint">LClick = vẽ · RClick = xóa · Kéo để tô</span>
+          </div>
+          <!-- Per-glyph size override -->
+          <div class="glyph-size-row">
+            <span class="glyph-size-label">Kích thước ký tự này:</span>
+            <input type="number" id="glyph-width" min="1" max="64" style="width:52px;"
+              title="Rộng riêng của ký tự này" />
+            <span style="color:var(--text-muted)">×</span>
+            <input type="number" id="glyph-height" min="1" max="64" style="width:52px;"
+              title="Cao riêng của ký tự này" />
+            <span class="glyph-size-label" style="color:var(--text-muted);font-size:0.68rem;"
+              id="glyph-size-hint"></span>
+            <button class="btn-tool" id="btn-glyph-size-reset" style="font-size:0.7rem;padding:3px 8px;"
+              title="Dùng kích thước global">↺ Reset</button>
+          </div>
+          <div class="font-canvas-wrap">
+            <canvas id="canvas-font-edit"></canvas>
+          </div>
+        </div>
+
+        <!-- Right: tools -->
+        <div class="font-tools-panel">
+          <div class="preview-label">Công cụ</div>
+
+          <div class="font-tool-row">
+            <button class="tool-btn active font-tool-btn" id="font-tool-pencil" title="Bút (P)">✏️</button>
+            <button class="tool-btn font-tool-btn" id="font-tool-eraser" title="Tẩy (E)">🧹</button>
+          </div>
+
+          <div class="font-tool-label">Thao tác</div>
+          <div class="font-tool-row">
+            <button class="tool-btn" id="font-btn-clear" title="Xóa trắng">🗑️</button>
+            <button class="tool-btn" id="font-btn-fill" title="Tô đầy">⬛</button>
+            <button class="tool-btn" id="font-btn-invert" title="Đảo ngược">◑</button>
+          </div>
+
+          <div class="font-tool-label">Dịch chuyển</div>
+          <div class="font-shift-grid">
+            <span></span>
+            <button class="tool-btn" id="font-btn-shift-up" title="↑">↑</button>
+            <span></span>
+            <button class="tool-btn" id="font-btn-shift-left" title="←">←</button>
+            <span></span>
+            <button class="tool-btn" id="font-btn-shift-right" title="→">→</button>
+            <span></span>
+            <button class="tool-btn" id="font-btn-shift-down" title="↓">↓</button>
+            <span></span>
+          </div>
+
+          <div class="font-tool-label">Lật</div>
+          <div class="font-tool-row">
+            <button class="tool-btn" id="font-btn-flip-h" title="Lật ngang">↔</button>
+            <button class="tool-btn" id="font-btn-flip-v" title="Lật dọc">↕</button>
+          </div>
+
+          <div class="font-tool-label" style="margin-top:0.75rem;">Import</div>
+          <button class="btn-tool" id="font-btn-import-glyph"
+            style="font-size:0.73rem;width:100%;justify-content:center;">📥 Từ ảnh Matrix</button>
+          <button class="btn-tool" id="font-btn-copy-prev"
+            style="font-size:0.73rem;width:100%;margin-top:4px;justify-content:center;">⬆ Copy từ ký tự trước</button>
+        </div>
+
+      </div><!-- /.font-editor-layout -->
+
+      <!-- Preview -->
+      <div class="font-preview-section">
+        <div class="preview-label">Xem trước văn bản</div>
+        <div class="font-preview-row">
+          <textarea id="font-preview-text" rows="2"
+            placeholder="Nhập văn bản để xem trước...">Hello World! 0123456789</textarea>
+          <div class="font-preview-canvas-wrap">
+            <canvas id="canvas-font-preview"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Export -->
+      <div class="font-export-section">
+        <div class="preview-label">Xuất font code</div>
+        <div class="font-export-row">
+          <div class="field" style="flex:0 0 auto;">
+            <label for="font-export-format">Định dạng</label>
+            <select id="font-export-format">
+              <option value="simple">Simple uint8_t (cơ bản)</option>
+              <option value="gfx">Adafruit GFXfont (setFont)</option>
+            </select>
+          </div>
+          <div class="field" style="justify-content:flex-end;flex-direction:row;gap:8px;align-items:flex-end;">
+            <button id="btn-export-font" class="btn-generate" style="padding:9px 18px;font-size:0.85rem;">⬇️ Download
+              .h</button>
+            <button id="btn-copy-font-code" class="btn-tool">📋 Copy</button>
+            <button id="btn-preview-font-code" class="btn-tool">👁 Preview Code</button>
+          </div>
+        </div>
+        <div class="code-block" id="font-code-block" style="max-height:220px;margin-top:0.75rem;display:none;"></div>
+      </div>
+    </div>
+
+    <!-- Output -->
+    <div class="card" id="output-section">
+      <div class="card-title"><span class="dot"></span>Kết quả xuất</div>
+
+      <div class="output-stats">
+        <div class="stat">
+          <div class="stat-val" id="stat-size">—</div>
+          <div class="stat-key">Kích thước</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val" id="stat-pixels">—</div>
+          <div class="stat-key">Pixels</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val" id="stat-bytes">—</div>
+          <div class="stat-key">Dung lượng</div>
+        </div>
+      </div>
+
+      <div class="output-toolbar">
+        <button class="btn-tool" id="btn-copy">📋 Copy Code</button>
+        <button class="btn-tool" id="btn-download-h">⬇️ Download .h</button>
+        <button class="btn-tool" id="btn-download-bin">⬇️ Download .bin</button>
+      </div>
+
+      <div class="code-block" id="code-block"></div>
+
+      <div class="usage-hint">
+        <p>📌 Cách sử dụng trong Arduino (ESP32 HUB75 DMA):</p>
+        <pre id="usage-code">#include "my_image.h"
+
+// Trong setup() hoặc loop():
+dma_display->drawRGBBitmap(0, 0, my_image, MY_IMAGE_WIDTH, MY_IMAGE_HEIGHT);</pre>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ── Footer ─────────────────────────────────────────────── -->
+  <footer>
+    <p>
+      Dành cho thư viện
+      <a href="https://github.com/mrfaptastic/ESP32-HUB75-MatrixPanel-DMA" target="_blank" rel="noopener">
+        ESP32-HUB75-MatrixPanel-DMA
+      </a>
+      &nbsp;·&nbsp; Format: RGB565 uint16_t &nbsp;·&nbsp;
+      Generated by <strong>Image2Hex</strong>
+    </p>
+  </footer>
+
+  <!-- ── Toast ──────────────────────────────────────────────── -->
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+  <script src="editor.js"></script>
+  <script src="importer.js"></script>
+  <script src="font.js"></script>
+  <script>
+    // Wire up browse link click
+    document.getElementById('browse-link').addEventListener('click', e => {
+      e.stopPropagation();
+      document.getElementById('file-input').click();
+    });
+
+    // Keyboard accessibility for upload zone
+    document.getElementById('upload-zone').addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') document.getElementById('file-input').click();
+    });
+
+    // Live update usage hint when varname changes
+    document.getElementById('input-varname').addEventListener('input', e => {
+      const n = (e.target.value || 'my_image').replace(/[^a-zA-Z0-9_]/g, '_');
+      document.getElementById('usage-code').textContent =
+        `#include "${n}.h"\n\n// Trong setup() hoặc loop():\ndma_display->drawRGBBitmap(0, 0, ${n}, ${n.toUpperCase()}_WIDTH, ${n.toUpperCase()}_HEIGHT);`;
+    });
+  </script>
+</body>
+
+</html>
